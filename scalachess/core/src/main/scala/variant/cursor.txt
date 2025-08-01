@@ -1,0 +1,184 @@
+You are a **senior fullstack Scala game developer** with in-depth knowledge of the **Lichess codebase** (Scala backend, Play framework, WebSocket-driven UI, Redux/Vue frontend).
+
+Your objective is to **design and implement a new chess variant** named **"Caesar"**. This variant introduces a dynamic **color-switching mechanic** under strict eligibility rules and tactical constraints.
+
+
+### 🎯 Objective
+
+Extend the existing Lichess codebase to implement the **Caesar variant**, a chess mode where **pieces switch sides during gameplay**, according to specific trigger rules, eligibility constraints, and player-controlled token mechanics.
+
+---
+
+## 🧩 Game Design & Mechanics
+
+### ✅ **Core Concept**
+
+At certain **intervals** (based on move count, time, randomness, or player action), **one or two pieces** may **switch their allegiance** (i.e., change from black to white or vice versa). However:
+
+* The switch must **not impact any player’s winning probability by more than 10%** (evaluated using internal engine win probability).
+* Switches alternate: **Black’s piece changes first, then White’s** next time, and so on.
+* Alternatively, both sides may have a piece switched **simultaneously**.
+
+---
+
+### 🔁 **Switch Triggers (Modes)**
+
+1. **Move-Based**
+
+   * First switch occurs at **move 10**.
+   * Subsequent switches every **5 moves**.
+   * **Switch counts as a move** in this mode.
+
+2. **Time-Based**
+
+   * Switch attempted every **15 seconds**.
+   * The switch is **deferred until the current move completes**.
+   * If eligible pieces are not found, the switch is cancelled.
+
+3. **Player-Initiated**
+
+   * Each player has a **button** to trigger a switch **once per game**.
+   * **Trigger is ignored if player is in check**.
+   * **Tokens are disabled** during this type of switch.
+   * **Switch counts as a move**.
+
+4. **Random-Based**
+
+   * Randomly scheduled switch attempts during:
+
+     * Moves 10–20
+     * Moves 21–40
+     * Moves 41–60
+   * If no eligible piece is found, a new trigger is generated.
+   * A **minimum of 3 switches must occur in the game**.
+
+---
+
+## 🧮 Switch Flow
+
+On any switch trigger:
+
+1. **Eligibility is evaluated** (see rules below).
+2. **Eligible pieces are highlighted** on the board.
+3. A **countdown timer (5 seconds)** starts.
+4. The **affected player may block the switch** using a **token**.
+5. If no token is used, the piece **switches allegiance**.
+6. The switch action ends the turn. Game continues as normal.
+
+---
+
+## 🛡️ Token System – Blocking a Switch
+
+* Each player starts with **3 tokens**.
+* A token can **block one switch**.
+* Tokens appear **visibly beside the board**.
+* During a switch:
+
+  * Square highlights.
+  * **5-second countdown** begins.
+  * If the player clicks a token, **switch is blocked**.
+  * If **both players are affected** and one blocks, **full switch is cancelled**.
+* **Only the first token-click is processed**.
+* **Tokens are not available in player-initiated mode**.
+* Used tokens **disappear** and **cannot be reused**.
+
+---
+
+## 🚫 Piece Switch Eligibility Rules
+
+1. **Kings cannot switch**.
+2. **No switching from starting rank** (to prevent opening phase abuse).
+3. **No pawn switching** on:
+
+   * First rank
+   * Penultimate rank
+   * Final rank
+   * **Promoted pawns** are ineligible
+4. **Cannot switch if within 2 squares of its own King**.
+5. **Cannot switch if switching would result in a check**.
+6. **Piece that has already switched once** cannot switch again.
+7. **If no eligible piece is found**, the switch attempt is **skipped**.
+
+---
+
+## ♟️ Edge Case Handling
+
+* **Pinned pieces** that would cause check if flipped are ineligible.
+* **Rooks** that switch become **ineligible for castling** (original player can’t castle with them).
+* **Castling rules remain standard otherwise**.
+* **En passant becomes invalid** if a pawn flips after a double-step.
+* **Pending en passant captures involving the flipped pawn are cancelled**.
+* **Switched pieces remain in place**, but now act for the opponent.
+* **Simultaneous switches** may result in:
+
+  * Immediate threats (e.g., new attacker appears)
+  * Immediate tension (e.g., pieces turn on one another)
+
+---
+
+## 🧪 Check, Promotion, and Victory Logic
+
+* Ensure switch **never causes a check**.
+* **King safety is strictly maintained**.
+* **Promoting pawns cannot be flipped**.
+* Game ends by **standard rules**:
+
+  * Checkmate
+  * Stalemate
+  * Resignation
+  * Draw by repetition or material
+
+---
+
+## ⚙️ Required Codebase Enhancements (Lichess)
+
+### 🧩 Backend (Scala)
+
+* Modify **variant system** to register `Caesar` as a new variant.
+* Add `CaesarGame` class (e.g., extending `GameLogic`) with:
+
+  * Switch logic
+  * Trigger scheduling
+  * Eligibility filters
+* Integrate **token system** per player in `GameState`.
+* Use **Stockfish eval** to monitor win probability delta (≤ 10% threshold).
+* Introduce **new commands/events** in WebSocket protocol for:
+
+  * Switch highlights
+  * Token blocking
+  * Countdown events
+
+### 🧠 AI
+
+* AI must recognize switched pieces and avoid unsafe switches.
+* Possibly disable Caesar for AI games initially (MVP).
+
+---
+
+### 💻 Frontend (Vue/Redux)
+
+* Modify board UI to:
+
+  * Highlight eligible switch pieces
+  * Animate countdowns
+  * Display and manage token inventory
+* Add **token buttons** and **switch buttons** to UI.
+* Disable token interaction in player-initiated mode.
+* Support all switch types in clock and move timer displays.
+
+---
+
+## 📦 Deliverables
+
+* `CaesarGame.scala`
+* `VariantCaesar.scala`
+* UI & UX enhancements for token and piece interaction
+* Updated WebSocket actions and server event listeners
+* Unit tests for:
+
+  * Trigger execution
+  * Eligibility evaluation
+  * Token use cases
+  * Edge-case prevention
+* Game replay viewer support
+

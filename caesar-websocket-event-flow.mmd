@@ -1,0 +1,111 @@
+sequenceDiagram
+    participant Client as Frontend Client
+    participant WS as WebSocket Handler
+    participant Plugin as Caesar Plugin
+    participant State as State Manager
+    participant UI as UI Renderer
+    participant Backend as Backend Services
+
+    %% WebSocket Connection
+    Note over Client, Backend: === WEBSOCKET CONNECTION ===
+    Client->>WS: Connect to game room
+    WS->>Plugin: Initialize Caesar plugin
+    Plugin->>State: Initialize state manager
+    Plugin->>UI: Initialize UI renderer
+    WS-->>Client: Connection established
+
+    %% Caesar Event Flow
+    Note over Client, Backend: === CAESAR EVENT FLOW ===
+    
+    %% Pre-Caesar State
+    Backend->>WS: Send preCaesarState event
+    WS->>Plugin: onMessage({t: 'preCaesarState', d: data})
+    Plugin->>State: validateState(data)
+    alt State mismatch
+        Plugin->>State: synchronizeWithBackend(data)
+    end
+    Plugin->>UI: Disable movement
+    Plugin->>UI: Show calculation popup
+    UI-->>Client: Freeze board movement
+
+    %% Countdown Start
+    Backend->>WS: Send caesarCountdownStarted event
+    WS->>Plugin: onMessage({t: 'caesarCountdownStarted', d: data})
+    Plugin->>State: updateSwitchState({active: true, countdown: data.countdown})
+    Plugin->>UI: Start countdown timer
+    Plugin->>UI: Highlight selected piece
+    Plugin->>UI: Show token buttons
+    UI-->>Client: Display countdown and tokens
+
+    %% Token Usage
+    Client->>Plugin: Click token button
+    Plugin->>WS: sendTokenUsage(color, index)
+    WS->>Backend: Send caesarToken message
+    Backend->>WS: Send caesarSwitchBlocked event
+    WS->>Plugin: onMessage({t: 'caesarSwitchBlocked', d: data})
+    Plugin->>State: clearSwitchState()
+    Plugin->>UI: Animate token use
+    Plugin->>UI: Enable movement
+    UI-->>Client: Show token used animation
+
+    %% Piece Switched
+    Backend->>WS: Send caesarPieceSwitched event
+    WS->>Plugin: onMessage({t: 'caesarPieceSwitched', d: data})
+    Plugin->>State: clearSwitchState()
+    Plugin->>UI: Enable movement
+    Plugin->>UI: Play switch sound
+    UI-->>Client: Show piece color change
+
+    %% Token Update
+    Backend->>WS: Send caesarTokens event
+    WS->>Plugin: onMessage({t: 'caesarTokens', d: data})
+    Plugin->>State: updateData({whiteTokens: data.white, blackTokens: data.black})
+    Plugin->>UI: Update token display
+    UI-->>Client: Show updated token counts
+
+    %% No Switch Available
+    Backend->>WS: Send caesarNoSwitchAvailable event
+    WS->>Plugin: onMessage({t: 'caesarNoSwitchAvailable', d: data})
+    Plugin->>State: clearSwitchState()
+    Plugin->>UI: Enable movement
+    Plugin->>UI: Show notification
+    UI-->>Client: Display "no switch available" message
+
+    %% Event Deduplication
+    Note over Client, Backend: === EVENT DEDUPLICATION ===
+    WS->>Plugin: onMessage(duplicateEvent)
+    Plugin->>State: isEventProcessed(eventId)
+    State-->>Plugin: true (already processed)
+    Plugin->>Plugin: Ignore duplicate event
+
+    %% Event Debouncing
+    Note over Client, Backend: === EVENT DEBOUNCING ===
+    WS->>Plugin: onMessage(rapidEvent)
+    Plugin->>State: shouldDebounceEvent()
+    State-->>Plugin: true (too soon)
+    Plugin->>Plugin: Debounce event
+
+    %% State Validation
+    Note over Client, Backend: === STATE VALIDATION ===
+    WS->>Plugin: onMessage(eventWithData)
+    Plugin->>State: validateState(eventData)
+    alt State mismatch detected
+        Plugin->>State: synchronizeWithBackend(eventData)
+        Plugin->>UI: Update UI to match backend
+        UI-->>Client: Sync UI state
+    end
+
+    %% Error Handling
+    Note over Client, Backend: === ERROR HANDLING ===
+    WS->>Plugin: onMessage(malformedEvent)
+    Plugin->>Plugin: try-catch error handling
+    Plugin->>UI: Show error notification
+    UI-->>Client: Display error message
+
+    %% Reconnection Handling
+    Note over Client, Backend: === RECONNECTION ===
+    Client->>WS: Reconnect after disconnection
+    WS->>Plugin: onReconnection()
+    Plugin->>State: Reset state
+    Plugin->>UI: Reinitialize UI
+    UI-->>Client: Restore game state 

@@ -1,0 +1,163 @@
+sequenceDiagram
+    participant Player as Player
+    participant Frontend as Frontend (UI)
+    participant WebSocket as WebSocket Handler
+    participant RoundActor as RoundAsyncActor
+    participant MovePlayer as MovePlayer
+    participant VariantCaesar as VariantCaesar
+    participant SwitchService as CaesarSwitchService
+    participant Stockfish as Stockfish Client
+    participant Database as Database
+    participant Fishnet as CaesarEval
+
+    %% Game Initialization
+    Note over Player, Fishnet: === GAME INITIALIZATION ===
+    Player->>Frontend: Create Caesar game
+    Frontend->>WebSocket: Send game creation
+    WebSocket->>RoundActor: Initialize Caesar game
+    RoundActor->>Database: Create game with CaesarData
+    Database-->>RoundActor: Game created
+    RoundActor->>Frontend: Game initialized (3 tokens each)
+    Frontend-->>Player: Show game board with tokens
+
+    %% Normal Move Flow
+    Note over Player, Fishnet: === NORMAL MOVE FLOW ===
+    Player->>Frontend: Make chess move
+    Frontend->>WebSocket: Send move (UCI)
+    WebSocket->>RoundActor: Process move
+    RoundActor->>MovePlayer: Validate and apply move
+    MovePlayer->>VariantCaesar: Check if switch time
+    VariantCaesar-->>MovePlayer: Return switch decision
+    
+    alt Switch Time Detected
+        Note over Player, Fishnet: === SWITCH TRIGGERED ===
+        MovePlayer->>RoundActor: Switch time detected
+        RoundActor->>Frontend: Send PreCaesarState (freeze UI)
+        Frontend-->>Player: Show calculation popup
+        
+        %% Piece Selection Process
+        RoundActor->>SwitchService: Execute switch evaluation
+        SwitchService->>VariantCaesar: Get eligible pieces
+        VariantCaesar-->>SwitchService: List of eligible squares
+        
+        loop For each eligible piece
+            SwitchService->>Stockfish: Calculate win probability (before)
+            Stockfish-->>SwitchService: Win probability before
+            SwitchService->>VariantCaesar: Create hypothetical position
+            VariantCaesar-->>SwitchService: Position with switched piece
+            SwitchService->>Stockfish: Calculate win probability (after)
+            Stockfish-->>SwitchService: Win probability after
+        end
+        
+        SwitchService->>SwitchService: Check probability threshold (10%)
+        SwitchService-->>RoundActor: Best candidate(s) within threshold
+        
+        alt Eligible piece found
+            RoundActor->>Database: Update pendingSwitch
+            RoundActor->>Frontend: Send CaesarCountdownStart
+            Frontend-->>Player: Show countdown (10 seconds)
+            Frontend-->>Player: Highlight selected piece
+            Frontend-->>Player: Show token buttons
+            
+            %% Token Usage Flow
+            Note over Player, Fishnet: === TOKEN USAGE FLOW ===
+            Player->>Frontend: Click token button
+            Frontend->>WebSocket: Send caesarToken (color, index)
+            WebSocket->>RoundActor: Process token usage
+            RoundActor->>VariantCaesar: Validate token usage
+            VariantCaesar-->>RoundActor: Token validation result
+            
+            alt Token usage valid
+                RoundActor->>Database: Decrement token count
+                RoundActor->>Database: Clear pendingSwitch
+                RoundActor->>Frontend: Send caesarSwitchBlocked
+                Frontend-->>Player: Show token used animation
+                Frontend-->>Player: Resume normal gameplay
+                RoundActor->>Frontend: Send caesarTokens (updated counts)
+                Frontend-->>Player: Update token display
+            else Token usage invalid
+                RoundActor->>Frontend: Send error message
+                Frontend-->>Player: Show error notification
+            end
+            
+        else No eligible piece found
+            RoundActor->>Database: Update lastSwitchPly
+            RoundActor->>Frontend: Send caesarNoSwitchAvailable
+            Frontend-->>Player: Show "no switch available" message
+            Frontend-->>Player: Resume normal gameplay
+        end
+        
+    else No switch time
+        Note over Player, Fishnet: === CONTINUE NORMAL GAME ===
+        MovePlayer->>Database: Save move
+        RoundActor->>Frontend: Send move confirmation
+        Frontend-->>Player: Update board
+    end
+
+    %% Countdown Expiration Flow
+    Note over Player, Fishnet: === COUNTDOWN EXPIRATION ===
+    alt Countdown expires (no token used)
+        RoundActor->>VariantCaesar: Execute piece switch
+        VariantCaesar->>Database: Update board state
+        VariantCaesar->>Database: Update CaesarData
+        RoundActor->>Frontend: Send caesarPieceSwitched
+        Frontend-->>Player: Show piece color change
+        Frontend-->>Player: Play switch sound
+        RoundActor->>Frontend: Send BoardUpdate
+        Frontend-->>Player: Update board display
+        RoundActor->>Frontend: Send caesarTokens (updated counts)
+        Frontend-->>Player: Update token display
+    end
+
+    %% Player-Initiated Switch Flow
+    Note over Player, Fishnet: === PLAYER-INITIATED SWITCH ===
+    Player->>Frontend: Click initiate switch button
+    Frontend->>WebSocket: Send caesarPlayerInitiatedSwitch
+    WebSocket->>RoundActor: Process player-initiated switch
+    RoundActor->>VariantCaesar: Validate player can initiate
+    VariantCaesar-->>RoundActor: Validation result
+    
+    alt Player can initiate switch
+        RoundActor->>SwitchService: Execute player-initiated switch
+        SwitchService->>VariantCaesar: Get eligible pieces
+        VariantCaesar-->>SwitchService: Eligible pieces list
+        
+        loop For each eligible piece
+            SwitchService->>Stockfish: Calculate win probability
+            Stockfish-->>SwitchService: Win probability
+        end
+        
+        SwitchService-->>RoundActor: Switch result
+        RoundActor->>Database: Update game state
+        RoundActor->>Frontend: Send switch result
+        Frontend-->>Player: Show switch result
+    else Player cannot initiate
+        RoundActor->>Frontend: Send error message
+        Frontend-->>Player: Show "cannot initiate" message
+    end
+
+    %% Error Recovery Flow
+    Note over Player, Fishnet: === ERROR RECOVERY ===
+    alt Stockfish timeout/error
+        SwitchService->>SwitchService: Use fallback evaluation
+        SwitchService->>SwitchService: Material-based selection
+        SwitchService-->>RoundActor: Fallback result
+        RoundActor->>Frontend: Send result with fallback message
+        Frontend-->>Player: Show fallback notification
+    end
+
+    %% State Synchronization
+    Note over Player, Fishnet: === STATE SYNCHRONIZATION ===
+    Frontend->>Frontend: Validate state with backend
+    alt State mismatch detected
+        Frontend->>Frontend: Synchronize with backend data
+        Frontend-->>Player: Update UI to match backend
+    end
+
+    %% Game End
+    Note over Player, Fishnet: === GAME END ===
+    alt Checkmate/Stalemate/Resignation
+        RoundActor->>Database: Save final game state
+        RoundActor->>Frontend: Send game end event
+        Frontend-->>Player: Show game result
+    end 

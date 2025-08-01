@@ -1,0 +1,64 @@
+sequenceDiagram
+    participant Player
+    participant Frontend
+    participant lila-ws
+    participant lila (RoundAsyncActor)
+    participant MovePlayer
+    participant VariantCaesar
+    participant CaesarSwitchService
+    participant Fishnet (CaesarEval)
+
+    %% 1. Game play
+    Player->>Frontend: Makes move (e.g., move 10)
+    Frontend->>lila-ws: Send move via WebSocket
+    lila-ws->>lila: Forward move to backend
+    lila->>MovePlayer: Process move
+    MovePlayer->>VariantCaesar: Check isSwitchTime(position)
+    VariantCaesar-->>MovePlayer: Returns true (if switch needed)
+
+    %% 2. Pre-Caesar event
+    MovePlayer->>lila: Notify switch needed
+    lila->>RoundAsyncActor: handleCaesarEventReady(gameId, traceId)
+    RoundAsyncActor->>VariantCaesar: getEligiblePieces(position, color)
+    VariantCaesar-->>RoundAsyncActor: List of eligible squares
+    RoundAsyncActor->>lila-ws: Publish CaesarStartSwitch (highlight, countdown)
+    lila-ws->>Frontend: caesarSwitchHighlight (show highlight, start 5s countdown)
+
+    %% 3. Pre-Caesar: Winning probability calculation
+    RoundAsyncActor->>CaesarSwitchService: executeSwitch(position, switchType, variant)
+    CaesarSwitchService->>VariantCaesar: getEligiblePieces
+    loop For each eligible piece
+        CaesarSwitchService->>Fishnet (CaesarEval): calculateWinningProbability(fen, color)
+        Fishnet (CaesarEval)-->>CaesarSwitchService: Win probability
+    end
+    CaesarSwitchService-->>RoundAsyncActor: Best candidate(s) within threshold
+
+    %% 4. Countdown and token usage
+    Frontend->>Player: Show countdown, token buttons
+    alt Player clicks token
+        Frontend->>lila-ws: caesarUseToken (gameId, color)
+        lila-ws->>lila: RoundCaesarTokenUsed
+        lila->>RoundAsyncActor: handleCaesarTokenDecision(tokenUsed=true)
+        RoundAsyncActor->>VariantCaesar: useToken(position, color)
+        RoundAsyncActor->>lila-ws: Publish SwitchBlocked, update tokens
+        lila-ws->>Frontend: caesarSwitchBlocked, caesarTokens
+    else Countdown expires (no token)
+        RoundAsyncActor->>CaesarSwitchService: performPieceSwitch
+        CaesarSwitchService->>VariantCaesar: switchPiece(position, square)
+        VariantCaesar-->>CaesarSwitchService: Updated position
+        CaesarSwitchService-->>RoundAsyncActor: SwitchResult
+        RoundAsyncActor->>lila-ws: Publish PieceSwitched, update tokens
+        lila-ws->>Frontend: caesarPieceSwitched, caesarTokens
+    end
+
+    %% 5. Post-switch
+    Frontend->>Player: Board and tokens update, next turn
+
+    %% 6. Other triggers
+    Note over MovePlayer,VariantCaesar: Time-based, Player-initiated, Random-based triggers follow similar flow, with different trigger logic in isSwitchTime and event scheduling.
+
+    %% 7. Fishnet/Stockfish
+    Note over CaesarSwitchService,Fishnet (CaesarEval): Fishnet runs Stockfish, returns win probability for each candidate switch.
+
+    %% 8. Data flow
+    Note over lila-ws,Frontend: All real-time events (highlight, countdown, switch, tokens) are sent via WebSocket events. 

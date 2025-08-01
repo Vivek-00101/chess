@@ -1,0 +1,190 @@
+# Lila Chess Project .gitignore
+
+# ===== COMPILED FILES =====
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# ===== SBT BUILD FILES =====
+project/target/
+project/project/
+project/plugins/
+.sbt/
+.bloop/
+metals.sbt
+
+# ===== SCALA COMPILED FILES =====
+*.scala
+!*.scala
+*.sbt
+!*.sbt
+*.sc
+
+# ===== JAVA COMPILED FILES =====
+*.java
+!*.java
+*.class
+*.jar
+
+# ===== LOG FILES =====
+*.log
+logs/
+log/
+
+# ===== IDE FILES =====
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.settings/
+.project
+.classpath
+
+# ===== OS FILES =====
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ===== TEMPORARY FILES =====
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# ===== CONFIGURATION FILES =====
+application.conf
+application.dev.conf
+application.prod.conf
+*.conf
+!base.conf
+!logger.dev.xml
+
+# ===== DATABASE FILES =====
+*.db
+*.sqlite
+*.sqlite3
+
+# ===== CACHE FILES =====
+.cache/
+cache/
+*.cache
+
+# ===== NODE MODULES (if any) =====
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ===== PYTHON FILES (if any) =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ===== DOCKER FILES =====
+.dockerignore
+Dockerfile
+docker-compose.yml
+
+# ===== ENVIRONMENT FILES =====
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# ===== BACKUP FILES =====
+*.bak
+*.backup
+*.old
+
+# ===== PACKAGE FILES =====
+*.deb
+*.rpm
+*.msi
+*.exe
+
+# ===== ARCHIVE FILES =====
+*.7z
+*.bz2
+*.gz
+*.xz
+
+# ===== SPECIFIC TO LILA =====
+# Stockfish binary
+stockfish
+stockfish-x86-64-sse41-popcnt
+
+# Fishnet files
+fishnet.ini
+config.json
+
+# PID files
+*.pid
+
+# ===== DEVELOPMENT FILES =====
+# Keep these files but ignore their generated content
+!build.sbt
+!project/plugins.sbt
+!project/build.properties
+!conf/base.conf
+!conf/logger.dev.xml
+
+# ===== DOCUMENTATION =====
+# Keep documentation but ignore generated docs
+docs/_build/
+docs/build/
+
+# ===== TEST FILES =====
+# Keep test files but ignore test results
+test-results/
+coverage/
+.coverage
+*.lcov
+
+# ===== PERFORMANCE FILES =====
+*.hprof
+*.dump
+*.out
+
+# ===== SECURITY FILES =====
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.csr
+
+# ===== MONITORING FILES =====
+*.metrics
+*.stats
+monitoring/
+
+# ===== DEPLOYMENT FILES =====
+deploy/
+dist/
+build/
+out/
+
+# ===== PERSONAL FILES =====
+# Add any personal files you don't want to track
+personal/
+private/
+secret/ 

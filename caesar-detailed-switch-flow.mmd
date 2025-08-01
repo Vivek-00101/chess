@@ -1,0 +1,123 @@
+sequenceDiagram
+    participant Player as Player
+    participant UI as Caesar Plugin
+    participant WS as WebSocket
+    participant RA as RoundAsyncActor
+    participant MP as MovePlayer
+    participant VC as VariantCaesar
+    participant CSS as CaesarSwitchService
+    participant SF as Stockfish
+    participant DB as Database
+
+    %% Move-Based Switch Trigger
+    Note over Player, DB: === MOVE-BASED SWITCH TRIGGER ===
+    Player->>UI: Make move (e.g., move 10)
+    UI->>WS: Send move via WebSocket
+    WS->>RA: Forward move to backend
+    RA->>MP: Process move
+    MP->>VC: Check isSwitchTime(position)
+    VC->>VC: shouldSwitchOnMove(currentPly, lastSwitchPly)
+    VC-->>MP: Returns true (switch needed)
+    MP->>RA: Notify switch needed
+    RA->>UI: Send PreCaesarState (freeze movement)
+    UI-->>Player: Show calculation popup
+
+    %% Piece Selection Process
+    Note over Player, DB: === PIECE SELECTION PROCESS ===
+    RA->>CSS: executeSwitch(position, switchType, variant)
+    CSS->>VC: getEligiblePieces(position, color)
+    VC-->>CSS: List of eligible squares
+    
+    loop For each eligible piece
+        CSS->>SF: calculateWinningProbability(fen, color)
+        SF-->>CSS: Win probability before switch
+        CSS->>VC: Create hypothetical position
+        VC-->>CSS: Position with switched piece
+        CSS->>SF: calculateWinningProbability(fen, color)
+        SF-->>CSS: Win probability after switch
+        CSS->>CSS: Check probability change <= 10%
+    end
+    
+    CSS->>CSS: Select best candidate within threshold
+    CSS-->>RA: SwitchResult with selected piece
+
+    %% Countdown and Token System
+    Note over Player, DB: === COUNTDOWN AND TOKEN SYSTEM ===
+    alt Eligible piece found
+        RA->>DB: Update pendingSwitch with selected piece
+        RA->>UI: Send CaesarCountdownStart
+        UI-->>Player: Start 10-second countdown
+        UI-->>Player: Highlight selected piece
+        UI-->>Player: Show token buttons
+        
+        %% Token Usage
+        Player->>UI: Click token button
+        UI->>WS: Send caesarToken(color, index)
+        WS->>RA: Process token usage
+        RA->>VC: Validate token usage
+        VC-->>RA: Token validation result
+        
+        alt Token usage valid
+            RA->>DB: Decrement token count
+            RA->>DB: Clear pendingSwitch
+            RA->>UI: Send caesarSwitchBlocked
+            UI-->>Player: Show token used animation
+            UI-->>Player: Resume normal gameplay
+        else Token usage invalid
+            RA->>UI: Send error message
+            UI-->>Player: Show error notification
+        end
+        
+    else No eligible piece found
+        RA->>DB: Update lastSwitchPly
+        RA->>UI: Send caesarNoSwitchAvailable
+        UI-->>Player: Show "no switch available"
+        UI-->>Player: Resume normal gameplay
+    end
+
+    %% Countdown Expiration
+    Note over Player, DB: === COUNTDOWN EXPIRATION ===
+    alt Countdown expires (no token used)
+        RA->>VC: switchPiece(position, square)
+        VC->>VC: Create new piece with opposite color
+        VC->>DB: Update board state
+        VC->>DB: Update CaesarData (switchedPieces, switchColor)
+        RA->>UI: Send caesarPieceSwitched
+        UI-->>Player: Show piece color change
+        UI-->>Player: Play switch sound
+        RA->>UI: Send BoardUpdate
+        UI-->>Player: Update board display
+    end
+
+    %% State Synchronization
+    Note over Player, DB: === STATE SYNCHRONIZATION ===
+    UI->>UI: validateState(backendData)
+    alt State mismatch detected
+        UI->>UI: synchronizeWithBackend(backendData)
+        UI->>UI: updateTokenCountsFromBackend()
+        UI->>UI: updateSwitchStateFromBackend()
+        UI->>UI: updateTokenClickOrdersFromBackend()
+        UI-->>Player: Update UI to match backend
+    end
+
+    %% Error Recovery
+    Note over Player, DB: === ERROR RECOVERY ===
+    alt Stockfish timeout/error
+        CSS->>CSS: Use fallback evaluation
+        CSS->>CSS: selectBestPieceByMaterial()
+        CSS-->>RA: Fallback result
+        RA->>UI: Send result with fallback message
+        UI-->>Player: Show fallback notification
+    end
+
+    %% Cache Management
+    Note over Player, DB: === CACHE MANAGEMENT ===
+    CSS->>CSS: getCachedEvaluation(cacheKey)
+    alt Cache hit
+        CSS-->>CSS: Return cached evaluation
+    else Cache miss
+        CSS->>SF: Calculate new evaluation
+        SF-->>CSS: Evaluation result
+        CSS->>CSS: cacheEvaluation(cacheKey, result)
+    end
+    CSS->>CSS: cleanupCache() (remove expired entries) 

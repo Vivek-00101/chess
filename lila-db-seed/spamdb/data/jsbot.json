@@ -1,0 +1,532 @@
+[
+  {
+    "_id": "66be119c66a9c42a11770593",
+    "version": 0,
+    "uid": "#terrence",
+    "author": "schlawg",
+    "name": "Terrence",
+    "description": "Terrence just learned how the pieces move. Now he wants blood.",
+    "image": "bd6416313d29.webp",
+    "ratings": {
+      "classical": 700
+    },
+    "books": [ ],
+    "zero": {
+      "multipv": 8,
+      "net": "e55a27d8c06d.pb"
+    },
+    "filters": {
+      "moveDecay": {
+        "range": {
+          "min": 0,
+          "max": 1
+        },
+        "by": "max",
+        "time": [
+          [
+            3,
+            1
+          ]
+        ]
+      }
+    },
+    "sounds": { }
+  },
+  {
+    "_id": "66bf537766a9c42a11859ad9",
+    "version": 0,
+    "uid": "#coral",
+    "author": "schlawg",
+    "name": "Coral",
+    "description": "Coral is probably a snake.",
+    "image": "58593b1821db.webp",
+    "ratings": {
+      "classical": 1500
+    },
+    "books": [ ],
+    "sounds": { },
+    "fish": {
+      "multipv": 12,
+      "depth": 5
+    },
+    "filters": {
+      "cplTarget": {
+        "range": {
+          "min": 0,
+          "max": 150
+        },
+        "by": "max",
+        "time": [
+          [
+            -2,
+            39.97907949790795
+          ],
+          [
+            2,
+            18.640167364016726
+          ]
+        ]
+      },
+      "cplStdev": {
+        "range": {
+          "min": 0,
+          "max": 100
+        },
+        "by": "max",
+        "move": [
+          [
+            30,
+            19.53974895397489
+          ],
+          [
+            60,
+            39.623430962343086
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "_id": "66bf522366a9c42a11858b68",
+    "version": 0,
+    "uid": "#dansby",
+    "author": "schlawg",
+    "name": "Dansby",
+    "description": "Like Howard, but angrier.",
+    "image": "ad10b914899c.webp",
+    "ratings": {
+      "classical": 1200
+    },
+    "fish": {
+      "multipv": 12,
+      "depth": 1
+    },
+    "books": [ ],
+    "sounds": { },
+    "filters": {
+      "cplTarget": {
+        "range": {
+          "min": 0,
+          "max": 150
+        },
+        "by": "max",
+        "time": [
+          [
+            -2,
+            99.60251046025104
+          ],
+          [
+            2,
+            39.35146443514645
+          ]
+        ]
+      },
+      "cplStdev": {
+        "range": {
+          "min": 0,
+          "max": 100
+        },
+        "by": "max",
+        "score": [ ]
+      }
+    }
+  },
+  {
+    "_id": "66bf540066a9c42a1185a113",
+    "version": 0,
+    "uid": "#listress",
+    "author": "schlawg",
+    "name": "Listress",
+    "description": "You are a wretched, pitiful worm. Listress will not be merciful.",
+    "image": "e3a4fbdf7d34.webp",
+    "ratings": {
+      "classical": 2100
+    },
+    "books": [ ],
+    "sounds": {
+      "greeting": [
+        {
+          "chance": 20,
+          "delay": 1,
+          "mix": 0.5,
+          "key": "eb8c190237e3.mp3"
+        }
+      ]
+    },
+    "fish": {
+      "multipv": 12,
+      "depth": 12
+    },
+    "filters": {
+      "cplTarget": {
+        "range": {
+          "min": 0,
+          "max": 150
+        },
+        "by": "max",
+        "time": [
+          [
+            -2,
+            29.93723849372385
+          ],
+          [
+            2,
+            11.736401673640163
+          ]
+        ]
+      },
+      "cplStdev": {
+        "range": {
+          "min": 0,
+          "max": 100
+        },
+        "by": "max",
+        "score": [
+          [
+            0.5,
+            9.517520920502086
+          ],
+          [
+            1,
+            25.397489539748953
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "_id": "66be0a9466a9c42a1176b2cf",
+    "version": 0,
+    "uid": "#babyhoward",
+    "author": "schlawg",
+    "name": "Baby Howard",
+    "description": "Howard",
+    "image": "ab17a67fe95c.webp",
+    "ratings": {
+      "classical": 800
+    },
+    "books": [ ],
+    "zero": {
+      "multipv": 4,
+      "net": "e55a27d8c06d.pb"
+    },
+    "filters": {
+      "moveDecay": {
+        "range": {
+          "min": 0,
+          "max": 1
+        },
+        "by": "max",
+        "time": [
+          [
+            3,
+            1
+          ]
+        ]
+      }
+    },
+    "sounds": { }
+  },
+  {
+    "_id": "66bf528f66a9c42a11859031",
+    "version": 0,
+    "uid": "#louise",
+    "author": "schlawg",
+    "name": "Louise",
+    "description": "They say elephants know all the openings and have an eight piece tablebase.",
+    "image": "314b7a409044.webp",
+    "ratings": {
+      "classical": 1600
+    },
+    "fish": {
+      "multipv": 12,
+      "depth": 2
+    },
+    "books": [ ],
+    "sounds": { },
+    "filters": {
+      "cplTarget": {
+        "range": {
+          "min": 0,
+          "max": 150
+        },
+        "by": "max",
+        "time": [
+          [
+            -2,
+            78.89121338912135
+          ],
+          [
+            2,
+            29.93723849372385
+          ]
+        ]
+      },
+      "cplStdev": {
+        "range": {
+          "min": 0,
+          "max": 100
+        },
+        "by": "max",
+        "score": [
+          [
+            0.5,
+            40.0418410041841
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "_id": "66bf53ba66a9c42a11859de3",
+    "version": 0,
+    "uid": "#thinman",
+    "author": "schlawg",
+    "name": "Thinman",
+    "description": "Thinman is not your friend. That's why he is pointing a laser gun at your face.",
+    "image": "aef91d12d63e.webp",
+    "ratings": {
+      "classical": 2000
+    },
+    "books": [ ],
+    "sounds": { },
+    "fish": {
+      "multipv": 12,
+      "depth": 6
+    },
+    "filters": {
+      "cplTarget": {
+        "range": {
+          "min": 0,
+          "max": 150
+        },
+        "by": "max",
+        "time": [
+          [
+            -2,
+            38.723849372384926
+          ],
+          [
+            2,
+            14.874476987447693
+          ]
+        ]
+      },
+      "cplStdev": {
+        "range": {
+          "min": 0,
+          "max": 100
+        },
+        "by": "max",
+        "move": [
+          [
+            30,
+            19.12133891213389
+          ],
+          [
+            60,
+            34.60251046025105
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "_id": "66bf537966a9c42a11859af0",
+    "version": 0,
+    "uid": "#hanzo",
+    "author": "schlawg",
+    "name": "Hanzo",
+    "description": "Hanzo will not rest until he has defeated you. But then he will rest.",
+    "image": "b856ee7effa0.webp",
+    "ratings": {
+      "classical": 1800
+    },
+    "books": [ ],
+    "sounds": { },
+    "fish": {
+      "multipv": 12,
+      "depth": 4
+    },
+    "filters": {
+      "cplTarget": {
+        "range": {
+          "min": 0,
+          "max": 150
+        },
+        "by": "max",
+        "time": [
+          [
+            -2,
+            51.27615062761505
+          ],
+          [
+            2,
+            22.405857740585773
+          ]
+        ]
+      },
+      "cplStdev": {
+        "range": {
+          "min": 0,
+          "max": 100
+        },
+        "by": "max",
+        "move": [
+          [
+            25,
+            29.163179916317983
+          ],
+          [
+            60,
+            40.0418410041841
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "_id": "66bf51cb66a9c42a11858759",
+    "version": 0,
+    "uid": "#bionica",
+    "author": "schlawg",
+    "name": "Bionica",
+    "description": "Bionica was programmed with a full range of emotions, but she prefers contempt.",
+    "image": "fa41532a4b3d.webp",
+    "ratings": {
+      "classical": 1400
+    },
+    "books": [ ],
+    "zero": {
+      "multipv": 8,
+      "net": "851bf7ab180c.pb"
+    },
+    "sounds": { },
+    "filters": {
+      "moveDecay": {
+        "range": {
+          "min": 0,
+          "max": 1
+        },
+        "by": "max",
+        "time": [
+          [
+            3,
+            0.199581589958159
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "_id": "66be187f66a9c42a117756c9",
+    "version": 0,
+    "uid": "#marco",
+    "author": "schlawg",
+    "name": "Marco",
+    "description": "They never asked Marco to star in a video game. He is not pleased.",
+    "image": "a59d8ef4d251.webp",
+    "ratings": {
+      "classical": 1000
+    },
+    "books": [ ],
+    "zero": {
+      "multipv": 8,
+      "net": "1a36a309ccd5.pb"
+    },
+    "filters": {
+      "moveDecay": {
+        "range": {
+          "min": 0,
+          "max": 1
+        },
+        "by": "max",
+        "time": [
+          [
+            3,
+            0.7353425732217573
+          ]
+        ]
+      }
+    },
+    "sounds": { }
+  },
+  {
+    "_id": "66bf52bf66a9c42a11859283",
+    "version": 0,
+    "uid": "#owen",
+    "author": "schlawg",
+    "name": "Owen",
+    "description": "Good boy.",
+    "image": "2b1dbe1d9fcd.webp",
+    "ratings": {
+      "classical": 1800
+    },
+    "fish": {
+      "multipv": 12,
+      "depth": 3
+    },
+    "books": [ ],
+    "filters": {
+      "cplTarget": {
+        "range": {
+          "min": 0,
+          "max": 150
+        },
+        "by": "max",
+        "time": [
+          [
+            -2,
+            58.80753138075313
+          ],
+          [
+            2,
+            25.543933054393303
+          ]
+        ]
+      },
+      "cplStdev": {
+        "range": {
+          "min": 0,
+          "max": 100
+        },
+        "by": "max",
+        "score": [
+          [
+            0.5,
+            34.18410041841003
+          ]
+        ]
+      }
+    },
+    "sounds": { }
+  },
+  {
+    "_id": "66be11da66a9c42a1177088d",
+    "version": 0,
+    "uid": "#nacho",
+    "author": "schlawg",
+    "name": "Nacho",
+    "description": "Nacho might try to cheese you.",
+    "image": "985d5b64dfb8.webp",
+    "ratings": {
+      "classical": 900
+    },
+    "books": [ ],
+    "zero": {
+      "multipv": 8,
+      "net": "e55a27d8c06d.pb"
+    },
+    "filters": {
+      "moveDecay": {
+        "range": {
+          "min": 0,
+          "max": 1
+        },
+        "by": "max",
+        "time": [ ]
+      }
+    },
+    "sounds": { }
+  }
+]

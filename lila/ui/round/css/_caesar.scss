@@ -1,0 +1,1436 @@
+/* Caesar variant-specific styles */
+
+/* CRITICAL FIX: Spinner animation for pre-Caesar state popup */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.caesar-controls {
+  display: flex;
+  flex-direction: column; /* Keep overall structure vertical */
+  align-items: center;
+  margin: 10px 0;
+  padding: 15px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  
+  /* CRITICAL: Ensure token-lists inside can be horizontal */
+  .token-lists {
+    flex-direction: row !important; /* Force horizontal for tokens */
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+  }
+}
+
+/* NEW REQUIREMENT: Token lists layout - HORIZONTAL SIDE BY SIDE */
+.token-lists {
+  display: flex;
+  flex-direction: row; /* Force horizontal layout */
+  justify-content: space-between;
+  width: 100%;
+  gap: 15px; /* Space between white and black token sections */
+  margin-bottom: 12px;
+  flex-wrap: nowrap; /* Prevent wrapping */
+  align-items: flex-start; /* Align to top */
+}
+
+.token-list {
+  flex: 1; /* Each token list takes equal space */
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 12px;
+  transition: all 0.3s ease;
+  min-width: 0;
+  overflow: hidden;
+  min-width: 200px;
+  max-width: 320px;
+  margin-bottom: 8px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  
+  /* Ensure both token lists are side by side */
+  &:first-child {
+    margin-right: 7px; /* Space between white and black tokens */
+  }
+  
+  &:last-child {
+    margin-left: 7px; /* Space between white and black tokens */
+  }
+  
+  &.my-tokens {
+    background: rgba(74, 144, 226, 0.15);
+    border-color: rgba(74, 144, 226, 0.3);
+    box-shadow: 0 2px 8px rgba(74, 144, 226, 0.2);
+  }
+  
+  &.white-tokens {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    
+    &.my-tokens {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+  }
+  
+  &.black-tokens {
+    background: rgba(0, 0, 0, 0.1);
+    border-color: rgba(0, 0, 0, 0.2);
+    
+    &.my-tokens {
+      background: rgba(0, 0, 0, 0.2);
+      border-color: rgba(0, 0, 0, 0.4);
+    }
+  }
+  
+  &.turn-active {
+    box-shadow: 0 0 10px rgba(39, 174, 96, 0.5);
+    border-color: rgba(39, 174, 96, 0.6);
+    
+    &.countdown-active {
+      animation: urgent-pulse 1.5s ease-in-out infinite;
+    }
+  }
+}
+
+/* CRITICAL FIX: Prevent text overlap and ensure perfect alignment */
+.token-list {
+  /* Ensure no text overflow */
+  .token-header {
+    
+    .turn-indicator {
+      max-width: 80px; /* Limit width to prevent overlap */
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+/* Additional spacing to prevent overlap */
+.token-display {
+  margin-top: 4px; /* Add space between header and tokens */
+}
+
+/* Ensure consistent token spacing */
+.token-container {
+  margin: 0 2px; /* Add horizontal margin for better spacing */
+}
+
+/* Fix for any potential text overflow */
+.token-header {
+  
+  .token-color,
+  .token-count {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 60px; /* Limit width to prevent overlap */
+  }
+}
+
+.token-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px; /* Increased margin */
+  min-height: 24px; /* Fixed height to prevent layout shifts */
+  
+  .token-color {
+    font-weight: bold;
+    font-size: 0.9em;
+    color: #2c3e50;
+    white-space: nowrap; /* Prevent text wrapping */
+    flex-shrink: 0; /* Prevent shrinking */
+  }
+  
+  .token-count {
+    font-size: 0.8em;
+    color: #7f8c8d;
+    font-weight: 500;
+    white-space: nowrap; /* Prevent text wrapping */
+    flex-shrink: 0; /* Prevent shrinking */
+  }
+  
+  .turn-indicator {
+    font-size: 0.7em;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 8px;
+    white-space: nowrap; /* Prevent text wrapping */
+    flex-shrink: 0; /* Prevent shrinking */
+    max-width: 80px; /* Limit width to prevent overlap */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    
+    &.my-turn {
+      color: #27ae60;
+      background: rgba(39, 174, 96, 0.1);
+      border: 1px solid rgba(39, 174, 96, 0.3);
+    }
+    
+    &.not-my-turn {
+      color: #7f8c8d;
+      background: rgba(127, 140, 141, 0.1);
+      border: 1px solid rgba(127, 140, 141, 0.3);
+    }
+  }
+}
+
+/* NEW REQUIREMENT: Token display with click order numbers - PERFECT ALIGNMENT */
+.token-display {
+  display: flex;
+  flex-wrap: nowrap; /* Prevent wrapping */
+  gap: 8px; /* Consistent gap */
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden; /* Prevent horizontal scroll */
+  white-space: nowrap;
+  z-index: 10;
+  align-items: center; /* Center align tokens */
+  min-height: 40px; /* Fixed height for consistent alignment */
+  padding: 4px 0; /* Add padding for better spacing */
+}
+
+.token-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px; /* Minimal gap */
+  flex-shrink: 0; /* Prevent shrinking */
+  width: 36px; /* Fixed width for perfect alignment */
+  height: 40px; /* Fixed height for perfect alignment */
+}
+
+.token {
+  width: 32px; /* Consistent size */
+  height: 32px; /* Consistent size */
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px; /* Consistent font size */
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  cursor: default;
+  position: relative;
+  flex-shrink: 0; /* Prevent shrinking */
+  flex-grow: 0; /* Prevent growing */
+  
+  &.available {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    border-color: #27ae60;
+    box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3);
+    
+    &.clickable {
+      cursor: pointer;
+      transform: scale(1);
+      
+      &:hover {
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(39, 174, 96, 0.5);
+        border-color: #2ecc71;
+      }
+      
+      &:active {
+        transform: scale(0.95);
+      }
+    }
+  }
+  
+  &.used {
+    background: linear-gradient(135deg, #7f8c8d, #95a5a6);
+    border-color: #7f8c8d;
+    opacity: 0.6;
+    box-shadow: 0 1px 3px rgba(127, 140, 141, 0.3);
+    cursor: not-allowed;
+    pointer-events: none;
+    .token-checkmark {
+      position: absolute;
+      top: 2px; /* Consistent positioning */
+      right: 2px; /* Consistent positioning */
+      font-size: 14px; /* Consistent font size */
+      color: #27ae60;
+      background: rgba(255,255,255,0.85);
+      border-radius: 50%;
+      padding: 1px 2px;
+      z-index: 2;
+      box-shadow: 0 1px 2px rgba(39, 174, 96, 0.15);
+    }
+  }
+  
+  &.can-use {
+    animation: token-pulse 2s infinite;
+  }
+  
+  &.glowing {
+    box-shadow: 0 0 20px rgba(46, 204, 113, 0.8);
+    animation: token-glow 1.5s infinite alternate;
+  }
+  
+  &.disabled {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    border-color: #e74c3c;
+    opacity: 0.7;
+    cursor: not-allowed;
+    box-shadow: 0 1px 3px rgba(231, 76, 60, 0.3);
+    pointer-events: none;
+  }
+}
+
+/* NEW REQUIREMENT: Click order number styling */
+.token-order {
+  font-size: 12px;
+  font-weight: bold;
+  color: #2c3e50;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 10px;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #bdc3c7;
+  min-height: 20px;
+  
+  &:empty {
+    background: transparent;
+    border: none;
+  }
+}
+
+/* Token animations */
+@keyframes token-pulse {
+  0% { box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3); }
+  50% { box-shadow: 0 4px 16px rgba(39, 174, 96, 0.6); }
+  100% { box-shadow: 0 2px 8px rgba(39, 174, 96, 0.3); }
+}
+
+@keyframes token-glow {
+  0% { box-shadow: 0 0 15px rgba(46, 204, 113, 0.6); }
+  100% { box-shadow: 0 0 25px rgba(46, 204, 113, 1); }
+}
+
+@keyframes urgent-pulse {
+  0% { 
+    box-shadow: 0 0 10px rgba(39, 174, 96, 0.5);
+    border-color: rgba(39, 174, 96, 0.6);
+  }
+  50% { 
+    box-shadow: 0 0 20px rgba(39, 174, 96, 0.8);
+    border-color: rgba(39, 174, 96, 0.9);
+  }
+  100% { 
+    box-shadow: 0 0 10px rgba(39, 174, 96, 0.5);
+    border-color: rgba(39, 174, 96, 0.6);
+  }
+}
+
+/* Legacy token display (for compatibility) */
+.caesar-tokens {
+  display: flex;
+  justify-content: space-around;
+  margin: 15px 0;
+  gap: 20px;
+}
+
+/* Token usage section during countdown */
+.token-usage-section {
+  background: rgba(46, 204, 113, 0.1);
+  border: 2px solid rgba(46, 204, 113, 0.3);
+  border-radius: 8px;
+  padding: 15px;
+  margin: 10px 0;
+  text-align: center;
+}
+
+.token-message {
+  font-size: 1.2em;
+  font-weight: bold;
+  margin-bottom: 15px;
+  color: #2c3e50;
+}
+
+.no-tokens-message {
+  font-size: 1em;
+  color: #7f8c8d;
+  font-style: italic;
+  margin: 10px 0;
+}
+
+.my-tokens-display {
+  margin-top: 15px;
+  
+  .token-label {
+    font-size: 1.1em;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #2c3e50;
+  }
+  
+  .token-display {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+}
+
+/* Opponent switching display */
+.opponent-switching {
+  background: rgba(255, 193, 7, 0.1);
+  border: 2px solid rgba(255, 193, 7, 0.3);
+  border-radius: 8px;
+  padding: 15px;
+  margin: 10px 0;
+  text-align: center;
+}
+
+.waiting-message {
+  font-size: 1em;
+  color: #856404;
+  font-style: italic;
+  margin-top: 10px;
+}
+
+.token-section {
+  flex: 1;
+  text-align: center;
+  padding: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.token-section.my-section {
+  background: rgba(74, 144, 226, 0.15);
+  border-color: rgba(74, 144, 226, 0.3);
+  box-shadow: 0 2px 8px rgba(74, 144, 226, 0.2);
+}
+
+.token-section.white-section {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  
+  &.my-section {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+}
+
+.token-section.black-section {
+  background: rgba(0, 0, 0, 0.1);
+  border-color: rgba(0, 0, 0, 0.2);
+  
+  &.my-section {
+    background: rgba(0, 0, 0, 0.2);
+    border-color: rgba(0, 0, 0, 0.4);
+  }
+}
+
+.token-label {
+  font-weight: bold;
+  margin-bottom: 8px;
+  font-size: 1.1em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.token-display {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.token {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 1.2em;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.token.available {
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  color: white;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 8px rgba(46, 204, 113, 0.3);
+}
+
+.token.used {
+  background: #7f8c8d;
+  color: #bdc3c7;
+  opacity: 0.6;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.token.my-token {
+  border-color: #3498db;
+  box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.3);
+}
+
+.token.can-use {
+  animation: glow 2s ease-in-out infinite alternate;
+  border-color: #f39c12;
+  cursor: pointer;
+  
+  &:hover {
+    transform: scale(1.1);
+    border-color: #e67e22;
+  }
+}
+
+.token.glowing {
+  animation: intense-glow 1.5s ease-in-out infinite alternate;
+  box-shadow: 0 0 15px rgba(243, 156, 18, 0.8), 0 0 25px rgba(243, 156, 18, 0.6), 0 0 35px rgba(243, 156, 18, 0.4);
+  border-color: #f39c12;
+}
+
+.token.used.token-used-animate {
+  animation: token-used-pop 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 2;
+}
+@keyframes token-used-pop {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 #e74c3c; }
+  60% { transform: scale(1.2); box-shadow: 0 0 16px 8px #e74c3c; }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 #e74c3c; }
+}
+
+/* Countdown display */
+.caesar-countdown {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 5px 0;
+  animation: fadeIn 0.3s;
+}
+
+.countdown-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #d85000;
+}
+
+.countdown-label {
+  font-size: 12px;
+  color: #666;
+}
+
+/* Switch initiation button */
+.caesar-switch-button {
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1em;
+  margin: 10px auto;
+  display: block;
+  transition: all 0.3s ease;
+  box-shadow: 0 3px 10px rgba(155, 89, 182, 0.3);
+}
+
+.caesar-switch-button:hover {
+  background: linear-gradient(135deg, #8e44ad, #7d3c98);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(155, 89, 182, 0.4);
+}
+
+.caesar-switch-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 5px rgba(155, 89, 182, 0.3);
+}
+
+/* Mode info */
+.caesar-mode-info {
+  text-align: center;
+  margin-top: 15px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.mode-label {
+  font-weight: bold;
+  color: #7f8c8d;
+}
+
+.mode-value {
+  color: #2c3e50;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* Countdown alert during switch */
+.caesar-countdown-alert {
+  background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+  color: white;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  text-align: center;
+  border: 2px solid #c44569;
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+}
+
+.caesar-countdown-alert.pulsing {
+  animation: pulse 1s infinite;
+}
+
+.countdown-timer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.countdown-number {
+  font-size: 2.5em;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  min-width: 60px;
+}
+
+.countdown-text {
+  font-size: 1.1em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.countdown-message {
+  font-size: 1em;
+  margin-bottom: 15px;
+  line-height: 1.4;
+  opacity: 0.95;
+}
+
+.use-token-btn {
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1em;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto;
+  box-shadow: 0 3px 10px rgba(46, 204, 113, 0.3);
+
+  &:hover {
+    background: linear-gradient(135deg, #27ae60, #229954);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 5px rgba(46, 204, 113, 0.3);
+  }
+
+  .token-icon {
+    font-size: 1.2em;
+  }
+
+  .token-text {
+    font-weight: 600;
+  }
+}
+
+.cant-use-token {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 10px 15px;
+  border-radius: 6px;
+  margin: 0 auto;
+  max-width: 300px;
+  
+  .token-text {
+    font-style: italic;
+    opacity: 0.9;
+  }
+}
+
+/* Pulse animation for urgent countdown */
+@keyframes pulse {
+  0% {
+    box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+  }
+  50% {
+    box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+    transform: scale(1.02);
+  }
+  100% {
+    box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes glow {
+  from {
+    box-shadow: 0 0 5px rgba(243, 156, 18, 0.5);
+  }
+  to {
+    box-shadow: 0 0 20px rgba(243, 156, 18, 0.8), 0 0 30px rgba(243, 156, 18, 0.6);
+  }
+}
+
+@keyframes intense-glow {
+  from {
+    box-shadow: 0 0 10px rgba(243, 156, 18, 0.7), 0 0 20px rgba(243, 156, 18, 0.5), 0 0 30px rgba(243, 156, 18, 0.3);
+    transform: scale(1);
+  }
+  to {
+    box-shadow: 0 0 20px rgba(243, 156, 18, 1), 0 0 30px rgba(243, 156, 18, 0.8), 0 0 40px rgba(243, 156, 18, 0.6);
+    transform: scale(1.05);
+  }
+}
+
+/* Caesar piece flipping animation */
+.piece-flip {
+  animation: flip 0.5s ease-in-out;
+}
+
+@keyframes flip {
+  0% {
+    transform: perspective(400px) rotateY(0);
+  }
+  50% {
+    transform: perspective(400px) rotateY(90deg);
+  }
+  100% {
+    transform: perspective(400px) rotateY(180deg);
+  }
+}
+
+/* NEW: Caesar piece color change effect */
+.caesar-piece-switching {
+  position: relative;
+  animation: caesar-color-pulse 2s ease-in-out infinite;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: -10%;
+    left: -10%;
+    width: 120%;
+    height: 120%;
+    border: 3px solid #ff6b6b;
+    border-radius: 8px;
+    background: rgba(255, 107, 107, 0.2);
+    box-shadow: 0 0 15px rgba(255, 107, 107, 0.6);
+    z-index: -1;
+    animation: caesar-border-pulse 1.5s ease-in-out infinite;
+  }
+  
+  &::after {
+    content: attr(data-countdown);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #ff6b6b;
+    color: white;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 12px;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+}
+
+@keyframes caesar-color-pulse {
+  0%, 100% {
+    filter: hue-rotate(0deg) brightness(1);
+  }
+  25% {
+    filter: hue-rotate(90deg) brightness(1.2);
+  }
+  50% {
+    filter: hue-rotate(180deg) brightness(1.4);
+  }
+  75% {
+    filter: hue-rotate(270deg) brightness(1.2);
+  }
+}
+
+@keyframes caesar-border-pulse {
+  0%, 100% {
+    border-color: #ff6b6b;
+    box-shadow: 0 0 15px rgba(255, 107, 107, 0.6);
+  }
+  50% {
+    border-color: #ffc107;
+    box-shadow: 0 0 25px rgba(255, 193, 7, 0.8);
+  }
+}
+
+/* Square highlighting for pieces being switched */
+square.caesar-switching-square {
+  background: radial-gradient(
+    circle,
+    rgba(255, 107, 107, 0.4) 0%,
+    rgba(255, 107, 107, 0.2) 40%,
+    transparent 70%
+  ) !important;
+  animation: caesar-square-pulse 2s ease-in-out infinite;
+}
+
+@keyframes caesar-square-pulse {
+  0%, 100% {
+    background: radial-gradient(
+      circle,
+      rgba(255, 107, 107, 0.4) 0%,
+      rgba(255, 107, 107, 0.2) 40%,
+      transparent 70%
+    ) !important;
+  }
+  50% {
+    background: radial-gradient(
+      circle,
+      rgba(255, 193, 7, 0.6) 0%,
+      rgba(255, 193, 7, 0.3) 40%,
+      transparent 70%
+    ) !important;
+  }
+}
+
+/* Urgent countdown effects when time is running out */
+.caesar-piece-switching.urgent-countdown {
+  animation: caesar-urgent-pulse 0.8s ease-in-out infinite;
+  
+  &::before {
+    border-color: #ff1744;
+    background: rgba(255, 23, 68, 0.4);
+    box-shadow: 0 0 25px rgba(255, 23, 68, 0.8);
+    animation: caesar-urgent-border 0.6s ease-in-out infinite;
+  }
+  
+  &::after {
+    background: #ff1744;
+    animation: caesar-urgent-countdown 0.5s ease-in-out infinite;
+  }
+}
+
+@keyframes caesar-urgent-pulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.05);
+    filter: brightness(1.3);
+  }
+}
+
+@keyframes caesar-urgent-border {
+  0%, 100% {
+    border-width: 3px;
+    box-shadow: 0 0 25px rgba(255, 23, 68, 0.8);
+  }
+  50% {
+    border-width: 5px;
+    box-shadow: 0 0 35px rgba(255, 23, 68, 1);
+  }
+}
+
+@keyframes caesar-urgent-countdown {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    background: #ff1744;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.2);
+    background: #ff5722;
+  }
+}
+
+/* Caesar move popup and highlight styles */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes caesarPopupPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 10px 30px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 215, 0, 0.4);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.05);
+    box-shadow: 0 15px 40px rgba(255, 215, 0, 1), 0 0 60px rgba(255, 215, 0, 0.6);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 10px 30px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 215, 0, 0.4);
+  }
+}
+.caesar-movement-blocked {
+  pointer-events: none !important;
+  filter: grayscale(0.5) blur(1px) brightness(0.95);
+  opacity: 0.7;
+}
+.caesar-piece-highlight {
+  box-shadow: 0 0 20px 6px #ffd700 !important;
+  border: 3px solid #ff8c00 !important;
+  z-index: 10002 !important;
+  position: relative;
+}
+/* Caesar move popup structure */
+.caesar-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+  color: #000;
+  padding: 25px 35px;
+  border-radius: 25px;
+  z-index: 10001;
+  font-weight: bold;
+  border: 3px solid #fff;
+  box-shadow: 0 10px 30px rgba(255, 215, 0, 0.8), 0 0 40px rgba(255, 215, 0, 0.4);
+  text-align: center;
+  min-width: 400px;
+  animation: caesarPopupPulse 1.5s infinite;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.caesar-popup-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.caesar-popup-header {
+  margin-bottom: 15px;
+}
+.caesar-popup-title {
+  font-size: 28px;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+.caesar-popup-message {
+  font-size: 16px;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+.caesar-popup-spinner-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+.caesar-popup-spinner {
+  border: 4px solid rgba(0, 0, 0, 0.2);
+  border-top: 4px solid #000;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+}
+.caesar-popup-spinner-text {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Dark mode adjustments */
+body.dark .caesar-plugin {
+  background: #383838;
+}
+
+body.dark .tokens.white,
+body.dark .tokens.black {
+  color: #ccc;
+}
+
+body.dark .countdown-bar {
+  background: #555;
+}
+
+body.dark .caesar-controls {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+
+  .caesar-mode-info {
+    .mode-label {
+      color: #95a5a6;
+    }
+
+    .mode-value {
+      color: #ecf0f1;
+    }
+  }
+}
+
+/* === Responsive layout for token sidebar === */
+/* On laptop screens, force horizontal layout */
+@media (min-width: 1024px) {
+  .caesar-controls {
+    max-width: 35vw;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 0;
+    padding: 8px;
+  }
+
+  /* CRITICAL: Force horizontal layout on laptop/desktop */
+  .caesar-controls .token-lists {
+    flex-direction: row !important; /* Force horizontal */
+    width: 100%;
+    gap: 12px;
+    margin-bottom: 0;
+    flex-wrap: nowrap !important; /* Prevent wrapping */
+  }
+  
+  /* Ensure both token lists are side by side */
+  .caesar-controls .token-list {
+    flex: 1 !important; /* Equal width */
+    min-width: 180px;
+    max-width: 280px;
+  }
+}
+
+/* On desktop sidebar, force horizontal layout */
+@media (min-width: 769px) {
+  .caesar-controls {
+    max-width: 40vw;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 0;
+    padding: 10px;
+  }
+
+  /* CRITICAL: Force horizontal layout on desktop */
+  .caesar-controls .token-lists {
+    flex-direction: row !important; /* Force horizontal */
+    width: 100%;
+    gap: 15px;
+    margin-bottom: 0;
+    flex-wrap: nowrap !important; /* Prevent wrapping */
+  }
+  
+  /* Ensure both token lists are side by side */
+  .caesar-controls .token-list {
+    flex: 1 !important; /* Equal width */
+    min-width: 200px;
+    max-width: 320px;
+  }
+}
+
+/* On medium screens, use horizontal layout */
+@media (max-width: 768px) and (min-width: 480px) {
+  .caesar-controls .token-lists {
+    flex-direction: row; /* Horizontal on medium screens */
+    gap: 10px;
+  }
+}
+
+/* On very small screens (< 480px) show tokens above board with full width */
+@media (max-width: 479px) {
+  .caesar-controls {
+    width: 100%;
+    margin-bottom: 12px;
+  }
+  
+  .caesar-controls .token-lists {
+    flex-direction: column; /* Stack vertically on very small screens */
+    gap: 8px;
+  }
+} 
+
+@media (max-width: 600px) {
+  .token-list {
+    min-width: 180px;
+  }
+  .token-display {
+    gap: 6px;
+  }
+} 
+
+.caesar-token-rejected-popup {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+  color: #000;
+  padding: 14px 32px;
+  border-radius: 16px;
+  z-index: 10010;
+  font-weight: bold;
+  font-size: 1.15em;
+  border: 2px solid #fff;
+  box-shadow: 0 4px 16px rgba(255, 215, 0, 0.7);
+  text-align: center;
+  opacity: 0.97;
+  pointer-events: none;
+  animation: caesarTokenRejectedFade 2.5s forwards;
+}
+
+@keyframes caesarTokenRejectedFade {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.95); }
+  10% { opacity: 0.97; transform: translateX(-50%) scale(1.05); }
+  80% { opacity: 0.97; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) scale(0.95); }
+} 
+
+/* New Caesar calculation popup styles */
+.caesar-calculation-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, #ffd700, #ff8c00);
+  color: #000;
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  z-index: 10000;
+  min-width: 350px;
+  box-shadow: 0 15px 40px rgba(255, 140, 0, 0.4);
+  border: 3px solid #ff6b35;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.caesar-calculation-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+.caesar-icon {
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+.caesar-title {
+  font-size: 28px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+.caesar-calculation-message {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+.caesar-spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid rgba(0, 0, 0, 0.2);
+  border-top: 5px solid #000;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 10px 0;
+}
+.caesar-calculation-subtitle {
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+/* CRITICAL FIX: Token Animation Styles */
+.token-used-animate {
+  animation: tokenUsedPulse 0.5s ease-in-out;
+}
+
+.token-clicked {
+  opacity: 0.5 !important;
+  pointer-events: none !important;
+  transform: scale(0.9);
+}
+
+@keyframes tokenUsedPulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.8;
+    box-shadow: 0 0 20px rgba(255, 152, 0, 0.8);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+}
+
+/* CRITICAL FIX: Improved token click feedback */
+.token.clickable {
+  background: linear-gradient(135deg, #FF9800, #F57C00);
+  border-color: #FF9800;
+  color: white;
+  box-shadow: 0 2px 8px rgba(255, 152, 0, 0.4);
+  
+  &:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(255, 152, 0, 0.6);
+  }
+  
+  &:active {
+    transform: scale(0.95);
+    box-shadow: 0 1px 4px rgba(255, 152, 0, 0.8);
+  }
+}
+
+/* CRITICAL FIX: Immediate visual feedback for token usage */
+.token.clickable.token-used-animate {
+  animation: tokenUsedPulse 0.5s ease-in-out;
+  pointer-events: none;
+}
+
+.token.clickable.token-clicked {
+  opacity: 0.5 !important;
+  pointer-events: none !important;
+  transform: scale(0.9);
+}
+
+/* Responsive design for horizontal token layout */
+@media (max-width: 768px) {
+  .token-lists {
+    flex-direction: column; /* Stack vertically on small screens */
+    gap: 10px;
+  }
+  
+  .token-list {
+    min-width: 100%;
+    max-width: none;
+  }
+  
+  .token {
+    width: 32px; /* Even smaller on mobile */
+    height: 32px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .token-lists {
+    gap: 8px;
+  }
+  
+  .token-list {
+    padding: 8px;
+  }
+  
+  .token-header {
+    margin-bottom: 6px;
+    
+    .token-color {
+      font-size: 0.9em;
+    }
+    
+    .token-count {
+      font-size: 0.8em;
+    }
+    
+    .turn-indicator {
+      font-size: 0.7em;
+      padding: 1px 4px;
+    }
+  }
+  
+  .token-display {
+    gap: 6px;
+  }
+  
+  .token {
+    width: 28px; /* Smallest on mobile */
+    height: 28px;
+    font-size: 14px;
+  }
+}
+
+/* Laptop-specific optimizations - PERFECT ALIGNMENT */
+@media (min-width: 1024px) and (max-width: 1366px) {
+  .token-lists {
+    gap: 12px; /* Optimized gap */
+  }
+  
+  .token-list {
+    min-width: 180px;
+    max-width: 280px;
+    padding: 10px;
+  }
+  
+  .token-display {
+    min-height: 38px; /* Slightly smaller for laptop */
+    gap: 6px; /* Optimized gap */
+  }
+  
+  .token-container {
+    width: 34px; /* Optimized width */
+    height: 38px; /* Optimized height */
+  }
+  
+  .token {
+    width: 30px; /* Optimized size */
+    height: 30px;
+    font-size: 15px;
+  }
+  
+  .token-header {
+    margin-bottom: 8px;
+    min-height: 22px; /* Optimized height */
+    
+    .token-color {
+      font-size: 0.85em;
+    }
+    
+    .token-count {
+      font-size: 0.75em;
+    }
+    
+    .turn-indicator {
+      font-size: 0.65em;
+      padding: 1px 4px;
+      max-width: 70px; /* Optimized max-width */
+    }
+  }
+}
+
+/* Desktop laptop optimizations - PERFECT ALIGNMENT */
+@media (min-width: 1367px) {
+  .token-lists {
+    gap: 15px;
+  }
+  
+  .token-list {
+    min-width: 220px;
+    max-width: 320px;
+    padding: 12px;
+  }
+  
+  .token-display {
+    min-height: 42px; /* Slightly larger for desktop */
+    gap: 8px;
+  }
+  
+  .token-container {
+    width: 38px; /* Optimized width */
+    height: 42px; /* Optimized height */
+  }
+  
+  .token {
+    width: 34px; /* Optimized size */
+    height: 34px;
+    font-size: 17px;
+  }
+  
+  .token-header {
+    margin-bottom: 10px;
+    min-height: 26px; /* Optimized height */
+    
+    .token-color {
+      font-size: 0.95em;
+    }
+    
+    .token-count {
+      font-size: 0.85em;
+    }
+    
+    .turn-indicator {
+      font-size: 0.75em;
+      padding: 2px 6px;
+      max-width: 90px; /* Optimized max-width */
+    }
+  }
+}
+
+/* CRITICAL OVERRIDE: Force horizontal layout on desktop */
+@media (min-width: 769px) {
+  .token-lists {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+  }
+  
+  .token-list {
+    flex: 1 !important;
+    margin-bottom: 0 !important;
+    
+    &:first-child {
+      margin-right: 8px !important;
+    }
+    
+    &:last-child {
+      margin-left: 8px !important;
+    }
+  }
+}
+
+/* Additional desktop optimization */
+@media (min-width: 1024px) {
+  .token-lists {
+    gap: 15px !important;
+  }
+  
+  .token-list {
+    min-width: 200px !important;
+    max-width: 320px !important;
+  }
+}
+
+/* FINAL OVERRIDE: Ensure horizontal layout works on all desktop screens */
+@media (min-width: 769px) {
+  .caesar-controls .token-lists {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    width: 100% !important;
+    gap: 15px !important;
+  }
+  
+  .caesar-controls .token-list {
+    flex: 1 !important;
+    min-width: 200px !important;
+    max-width: 320px !important;
+    margin-bottom: 0 !important;
+  }
+}
+
+/* Mobile override - keep vertical on small screens */
+@media (max-width: 768px) {
+  .caesar-controls .token-lists {
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  
+  .caesar-controls .token-list {
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
